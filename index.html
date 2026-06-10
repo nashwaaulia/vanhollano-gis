@@ -1,0 +1,2647 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <title>WebGIS Vanhollano Pekanbaru</title>
+
+    <!-- CSS bawaan qgis2web / Leaflet -->
+    <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/qgis2web.css">
+    <link rel="stylesheet" href="css/fontawesome-all.min.css">
+
+    <style>
+        :root {
+            --matcha-900: #1f3b2d;
+            --matcha-800: #2f5b43;
+            --matcha-700: #4f6f52;
+            --matcha-500: #8fb878;
+            --matcha-300: #dcebc9;
+            --matcha-100: #f5fbef;
+            --pink-600: #c97893;
+            --pink-400: #f6b8c8;
+            --pink-200: #ffe8ef;
+            --cream: #fffaf2;
+            --white: #ffffff;
+            --text: #243322;
+            --muted: #667260;
+            --border: rgba(79, 111, 82, 0.16);
+            --shadow-soft: 0 18px 48px rgba(47, 91, 67, 0.14);
+            --shadow-card: 0 28px 70px rgba(47, 91, 67, 0.16);
+            --radius-xl: 30px;
+            --radius-lg: 22px;
+            --radius-md: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Override kuat agar CSS qgis2web tidak mengunci halaman */
+        html,
+        body {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            overflow-x: hidden !important;
+            overflow-y: auto !important;
+            position: static !important;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: var(--text);
+            background:
+                radial-gradient(circle at 8% 4%, rgba(246, 184, 200, 0.35), transparent 30%),
+                radial-gradient(circle at 92% 3%, rgba(143, 184, 120, 0.34), transparent 32%),
+                linear-gradient(135deg, var(--cream), var(--matcha-100));
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        /* ================= NAVBAR ================= */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 3000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            padding: 14px 7%;
+            background: rgba(255, 250, 242, 0.82);
+            backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            font-weight: 900;
+            color: var(--matcha-900);
+            letter-spacing: 0.2px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--matcha-500), var(--pink-400));
+            color: white;
+            box-shadow: 0 12px 28px rgba(79, 111, 82, 0.24);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 0.92rem;
+            color: var(--muted);
+            font-weight: 750;
+        }
+
+        .nav-links a:hover {
+            color: var(--matcha-800);
+        }
+
+        .nav-button {
+            padding: 10px 17px;
+            border-radius: 999px;
+            background: var(--matcha-800);
+            color: white !important;
+            box-shadow: 0 12px 28px rgba(47, 91, 67, 0.25);
+        }
+
+        /* ================= HERO ================= */
+        .hero {
+            padding: 74px 7% 50px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 32px;
+            align-items: center;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 15px;
+            border-radius: 999px;
+            background: rgba(246, 184, 200, 0.28);
+            color: var(--matcha-800);
+            border: 1px solid rgba(246, 184, 200, 0.56);
+            font-weight: 850;
+            font-size: 0.86rem;
+        }
+
+        .hero h1 {
+            margin: 20px 0 16px;
+            font-size: clamp(2.1rem, 5vw, 4.45rem);
+            line-height: 1.04;
+            letter-spacing: -1.6px;
+            color: #173124;
+        }
+
+        .hero h1 span {
+            color: var(--matcha-700);
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 720px;
+            color: var(--muted);
+            font-size: 1.04rem;
+            line-height: 1.85;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            padding: 13px 19px;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            font-weight: 900;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--matcha-800), var(--matcha-500));
+            color: white;
+            box-shadow: 0 16px 32px rgba(47, 91, 67, 0.24);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.78);
+            color: var(--matcha-800);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .hero-card {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+        }
+
+        .hero-card-top {
+            padding: 24px;
+            min-height: 250px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            background:
+                linear-gradient(135deg, rgba(226, 255, 240, 0.3), rgba(255, 224, 232, 0.2)),
+                url("https://i0.wp.com/i.gojekapi.com/darkroom/gofood-indonesia/v2/images/uploads/0171036a-a170-41fc-8cfa-eb6525c3e2f1.jpg");
+            background-size: cover;
+            background-position: center;
+        }
+
+        .hero-card-top h2 {
+            margin: 0 0 8px;
+            font-size: 1.8rem;
+        }
+
+        .hero-card-top p {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 0.94rem;
+            line-height: 1.65;
+        }
+
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1px;
+            background: var(--border);
+        }
+
+        .mini-stat {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 17px 14px;
+            text-align: center;
+        }
+
+        .mini-stat strong {
+            display: block;
+            font-size: 1.4rem;
+            color: var(--matcha-800);
+        }
+
+        .mini-stat span {
+            color: var(--muted);
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+
+        /* ================= SECTION GENERAL ================= */
+        .section {
+            padding: 44px 7%;
+        }
+
+        .section-heading {
+            display: flex;
+            justify-content: space-between;
+            gap: 18px;
+            align-items: flex-end;
+            margin-bottom: 22px;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            font-size: clamp(1.7rem, 3vw, 2.6rem);
+            color: #173124;
+        }
+
+        .section-heading p {
+            margin: 9px 0 0;
+            max-width: 700px;
+            color: var(--muted);
+            line-height: 1.75;
+        }
+
+        .section-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            color: var(--pink-600);
+            font-weight: 900;
+            font-size: 0.86rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ================= MAP AREA ================= */
+        .map-shell {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 18px;
+            align-items: stretch;
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 19px;
+            overflow: hidden;
+        }
+
+        .panel h3 {
+            margin: 0 0 10px;
+            color: var(--matcha-800);
+        }
+
+        .panel-note {
+            margin: 0 0 15px;
+            color: var(--muted);
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        .layer-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .layer-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 12px;
+            border-radius: 16px;
+            background: rgba(220, 235, 201, 0.42);
+            border: 1px solid rgba(79, 111, 82, 0.12);
+            cursor: pointer;
+            transition: 0.18s ease;
+        }
+
+        .layer-item:hover {
+            transform: translateX(3px);
+            background: rgba(255, 232, 239, 0.7);
+        }
+
+        .layer-item input {
+            width: 17px;
+            height: 17px;
+            accent-color: var(--matcha-800);
+            cursor: pointer;
+        }
+
+        .layer-item span.label {
+            flex: 1;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .legend-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 999px;
+            border: 2px solid white;
+            box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+            flex: none;
+        }
+
+        .panel-tip {
+            margin-top: 16px;
+            padding: 14px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(220, 235, 201, 0.65), rgba(255, 232, 239, 0.75));
+            color: var(--matcha-900);
+            line-height: 1.6;
+            font-size: 0.86rem;
+        }
+
+        .map-card {
+            position: relative;
+            min-height: 650px;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            background: white;
+        }
+
+        #map {
+            width: 100% !important;
+            height: 650px !important;
+            min-height: 650px !important;
+            z-index: 1;
+        }
+
+        .map-floating-title {
+            position: absolute;
+            z-index: 800;
+            top: 18px;
+            left: 18px;
+            max-width: 360px;
+            padding: 14px 16px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(13px);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.94);
+        }
+
+        .map-floating-title strong {
+            display: block;
+            color: var(--matcha-800);
+            margin-bottom: 4px;
+        }
+
+        .map-floating-title span {
+            display: block;
+            color: var(--muted);
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        .map-actions {
+            position: absolute;
+            right: 18px;
+            top: 18px;
+            z-index: 900;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .map-btn {
+            border: 0;
+            padding: 10px 14px;
+            border-radius: 999px;
+            background: var(--matcha-800);
+            color: white;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        .map-btn.pink {
+            background: var(--pink-400);
+            color: var(--text);
+        }
+
+        /* ================= POPUP ================= */
+        .leaflet-popup-content-wrapper {
+            border-radius: 22px;
+            padding: 0;
+            overflow: hidden;
+            box-shadow: 0 18px 50px rgba(35, 51, 34, 0.22);
+        }
+
+        .leaflet-popup-content {
+            margin: 0;
+            width: 290px !important;
+        }
+
+        .leaflet-popup-tip {
+            background: white;
+        }
+
+        .popup-card {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: var(--white);
+        }
+
+        .popup-image {
+            width: 100%;
+            height: 145px;
+            object-fit: cover;
+            display: block;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+        }
+
+        .popup-body {
+            padding: 15px;
+        }
+
+        .popup-title {
+            margin: 0 0 10px;
+            font-size: 1.05rem;
+            color: var(--matcha-800);
+            line-height: 1.35;
+        }
+
+        .popup-info {
+            display: grid;
+            gap: 9px;
+        }
+
+        .popup-row {
+            display: grid;
+            grid-template-columns: 24px 1fr;
+            gap: 8px;
+            align-items: start;
+            color: var(--muted);
+            font-size: 0.86rem;
+            line-height: 1.5;
+        }
+
+        .popup-row b {
+            display: block;
+            color: var(--text);
+            margin-bottom: 2px;
+        }
+
+        .popup-empty-img {
+            height: 120px;
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 16px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+        }
+
+        .simple-popup {
+            padding: 12px 14px;
+            min-width: 200px;
+        }
+
+        .simple-popup h4 {
+            margin: 0 0 6px;
+            color: var(--matcha-800);
+        }
+
+        .simple-popup p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.86rem;
+        }
+
+        /* ================= STATISTICS ================= */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        .stat-card {
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .stat-card .stat-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+            margin-bottom: 12px;
+            font-size: 1.25rem;
+        }
+
+        .stat-card strong {
+            display: block;
+            font-size: 2rem;
+            color: var(--matcha-800);
+            line-height: 1;
+            margin-bottom: 8px;
+        }
+
+        .stat-card span {
+            color: var(--muted);
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        /* ================= ABOUT QGIS STEPS ================= */
+        .about-wrap {
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 20px;
+            align-items: stretch;
+        }
+
+        .about-main,
+        .steps-board {
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .about-main {
+            padding: 28px;
+        }
+
+        .about-main h3 {
+            margin: 0 0 12px;
+            font-size: 1.6rem;
+            color: var(--matcha-900);
+        }
+
+        .about-main p {
+            color: var(--muted);
+            line-height: 1.8;
+            margin: 0 0 14px;
+        }
+
+        .feature-list {
+            display: grid;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .feature-item {
+            display: grid;
+            grid-template-columns: 44px 1fr;
+            gap: 12px;
+            align-items: center;
+            padding: 13px;
+            border-radius: 18px;
+            background: rgba(220, 235, 201, 0.36);
+            border: 1px solid rgba(79, 111, 82, 0.1);
+        }
+
+        .feature-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+        }
+
+        .feature-item b {
+            display: block;
+            color: var(--matcha-800);
+            margin-bottom: 2px;
+        }
+
+        .feature-item span {
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .steps-board {
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at center, rgba(246, 184, 200, 0.25), transparent 26%),
+                linear-gradient(135deg, rgba(245, 251, 239, 0.9), rgba(255, 232, 239, 0.54));
+        }
+
+        .steps-board::before {
+            content: "QGIS";
+            position: absolute;
+            inset: auto 18px 12px auto;
+            font-size: 5rem;
+            font-weight: 950;
+            color: rgba(79, 111, 82, 0.06);
+            letter-spacing: -4px;
+            pointer-events: none;
+        }
+
+        .steps-board h3 {
+            margin: 0 0 4px;
+            font-size: 1.55rem;
+            color: var(--matcha-900);
+        }
+
+        .steps-board .board-note {
+            margin: 0 0 18px;
+            color: var(--muted);
+            line-height: 1.65;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step-card {
+            display: grid;
+            grid-template-columns: 42px 1fr;
+            gap: 12px;
+            align-items: start;
+            padding: 15px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: 0 12px 24px rgba(47, 91, 67, 0.08);
+        }
+
+        .step-num {
+            width: 42px;
+            height: 42px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: var(--pink-400);
+            color: var(--matcha-900);
+            font-weight: 950;
+            box-shadow: inset 0 0 0 4px rgba(255, 255, 255, 0.32);
+        }
+
+        .step-card:nth-child(odd) .step-num {
+            background: var(--matcha-300);
+        }
+
+        .step-card h4 {
+            margin: 0 0 5px;
+            color: var(--matcha-800);
+            font-size: 0.98rem;
+        }
+
+        .step-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.55;
+            font-size: 0.88rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .info-card {
+            padding: 24px;
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .info-card .icon {
+            width: 50px;
+            height: 50px;
+            display: grid;
+            place-items: center;
+            border-radius: 17px;
+            margin-bottom: 14px;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+            font-size: 1.35rem;
+        }
+
+        .info-card h3 {
+            margin: 0 0 8px;
+            color: var(--matcha-800);
+        }
+
+        .info-card p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.75;
+            font-size: 0.94rem;
+        }
+
+        footer {
+            margin-top: 38px;
+            padding: 30px 7%;
+            text-align: center;
+            color: var(--muted);
+            border-top: 1px solid var(--border);
+            background: rgba(255, 250, 242, 0.68);
+        }
+
+        /* ================= TEAM DEVELOPER SECTION ================= */
+        .developer-section {
+            padding: 76px 7% 74px;
+            background:
+                radial-gradient(circle at 15% 0%, rgba(246, 184, 200, 0.22), transparent 34%),
+                radial-gradient(circle at 84% 0%, rgba(143, 184, 120, 0.22), transparent 34%),
+                linear-gradient(135deg, rgba(255, 250, 242, 0.96), rgba(245, 251, 239, 0.98));
+        }
+
+        .developer-section .section-heading {
+            display: block;
+            text-align: center;
+            margin-bottom: 34px;
+        }
+
+        .developer-section .section-kicker {
+            justify-content: center;
+            color: var(--pink-600);
+        }
+
+        .developer-section h2 {
+            margin-top: 8px;
+            color: var(--matcha-900);
+        }
+
+        .developer-section .section-heading p {
+            max-width: 680px;
+            margin: 10px auto 0;
+        }
+
+        .developer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+
+        .developer-card {
+            position: relative;
+            overflow: hidden;
+            min-height: 255px;
+            padding: 26px 18px 22px;
+            border-radius: 28px;
+            text-align: center;
+            background:
+                linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(255, 250, 242, 0.86)),
+                radial-gradient(circle at 50% 0%, rgba(246, 184, 200, 0.22), transparent 56%);
+            border: 1px solid rgba(201, 120, 147, 0.22);
+            box-shadow: 0 20px 46px rgba(47, 91, 67, 0.12);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .developer-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(220, 235, 201, 0.25), rgba(255, 232, 239, 0.18));
+            opacity: 0;
+            transition: 0.22s ease;
+        }
+
+        .developer-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 28px 70px rgba(47, 91, 67, 0.18);
+        }
+
+        .developer-card:hover::before {
+            opacity: 1;
+        }
+
+        .developer-avatar,
+        .avatar-fallback {
+            position: relative;
+            z-index: 1;
+            width: 108px;
+            height: 108px;
+            margin: 0 auto 18px;
+            border-radius: 50%;
+        }
+
+        .developer-avatar {
+            padding: 6px;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+            box-shadow: 0 14px 32px rgba(47, 91, 67, 0.18);
+        }
+
+        .developer-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+            border: 4px solid rgba(255, 255, 255, 0.72);
+        }
+
+        .avatar-fallback {
+            display: none;
+            place-items: center;
+            color: var(--matcha-900);
+            font-weight: 950;
+            font-size: 1.55rem;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+            border: 4px solid rgba(255, 255, 255, 0.72);
+        }
+
+        .developer-card h3 {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 6px;
+            color: var(--matcha-900);
+            font-size: 1.08rem;
+        }
+
+        .developer-card p {
+            position: relative;
+            z-index: 1;
+            margin: 0 0 13px;
+            color: var(--pink-600);
+            font-weight: 800;
+            font-size: 0.92rem;
+        }
+
+        .developer-social {
+            position: relative;
+            z-index: 1;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 232, 239, 0.66);
+            border: 1px solid rgba(201, 120, 147, 0.22);
+            color: var(--pink-600);
+            font-weight: 900;
+            font-size: 0.84rem;
+        }
+
+        .developer-social:hover {
+            background: var(--pink-400);
+            color: var(--matcha-900);
+        }
+
+        /* ================= PRESENTASI SLIDE (CAROUSEL) ================= */
+        .presentation-section {
+            padding: 70px 7%;
+            background: linear-gradient(135deg, rgba(255, 250, 242, 0.96), rgba(245, 251, 239, 0.98));
+        }
+
+        .presentation-section .section-heading {
+            text-align: center;
+            display: block;
+            margin-bottom: 40px;
+        }
+
+        .presentation-section .section-kicker {
+            justify-content: center;
+        }
+
+        .presentation-section h2 {
+            margin-top: 8px;
+        }
+
+        .slide-carousel {
+            max-width: 1000px;
+            margin: 0 auto;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            background: white;
+        }
+
+        .carousel-inner {
+            border-radius: var(--radius-xl);
+        }
+
+        .carousel-item img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+                /* ================= PDF CONTAINER ================= */
+        .presentation-section .pdf-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.78);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: var(--shadow-card);
+            overflow: hidden;
+            padding: 20px;
+        }
+
+        .pdf-viewer {
+            position: relative;
+            width: 100%;
+            height: auto;
+            margin-bottom: 20px;
+        }
+
+        .pdf-viewer iframe {
+            width: 100%;
+            height: 500px;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .pdf-actions {
+            text-align: center;
+        }
+
+        .pdf-actions .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            font-weight: 600;
+        }
+
+        @media (max-width: 720px) {
+            .pdf-viewer iframe {
+                height: 350px;
+            }
+            .presentation-section {
+                padding: 56px 5%;
+            }
+}
+
+        .carousel-caption {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            border-radius: 20px;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            padding: 12px;
+        }
+
+        .carousel-caption h5 {
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+            background-color: rgba(47, 91, 67, 0.7);
+            border-radius: 50%;
+            padding: 20px;
+        }
+
+        @media (max-width: 720px) {
+            .carousel-caption h5 {
+                font-size: 0.9rem;
+            }
+            .carousel-caption p {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* ================= BIG FOOTER ================= */
+        footer.site-footer {
+            margin-top: 0;
+            padding: 0;
+            text-align: left;
+            border-top: 0;
+            color: rgba(255, 250, 242, 0.88);
+            background:
+                radial-gradient(circle at 14% 0%, rgba(246, 184, 200, 0.15), transparent 32%),
+                linear-gradient(135deg, #173124, #2f5b43 58%, #4f6f52);
+        }
+
+        .footer-inner {
+            display: grid;
+            grid-template-columns: 1.15fr 0.8fr 1.05fr;
+            gap: 44px;
+            padding: 52px 7% 46px;
+            align-items: start;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-bottom: 18px;
+        }
+
+        .footer-logo {
+            width: 54px;
+            height: 54px;
+            border-radius: 17px;
+            display: grid;
+            place-items: center;
+            background: rgba(255, 250, 242, 0.92);
+            color: var(--matcha-800);
+            font-size: 1.4rem;
+        }
+
+        .footer-brand h3 {
+            margin: 0;
+            color: white;
+            font-size: 1.35rem;
+        }
+
+        .footer-brand span {
+            display: block;
+            margin-top: 3px;
+            color: var(--pink-200);
+            font-size: 0.78rem;
+            font-weight: 950;
+            letter-spacing: 3px;
+        }
+
+        .footer-column p {
+            margin: 0;
+            max-width: 430px;
+            color: rgba(255, 250, 242, 0.82);
+            line-height: 1.85;
+        }
+
+        .footer-column h4 {
+            margin: 4px 0 18px;
+            color: white;
+            letter-spacing: 3px;
+            font-size: 0.86rem;
+        }
+
+        .footer-links {
+            display: grid;
+            gap: 12px;
+            color: white;
+        }
+
+        .footer-links a {
+            color: white;
+            font-weight: 850;
+            width: fit-content;
+            text-decoration: none;
+        }
+
+        .footer-links a:hover {
+            color: #f0f0f0;
+            transform: translateX(3px);
+        }
+
+        .footer-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .footer-tag {
+            display: inline-flex;
+            padding: 8px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 250, 242, 0.2);
+            background: rgba(255, 250, 242, 0.1);
+            color: var(--pink-200);
+            font-weight: 900;
+            font-size: 0.82rem;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: center;
+            padding: 18px 7%;
+            border-top: 1px solid rgba(255, 255, 255, 0.14);
+            color: rgba(255, 250, 242, 0.72);
+            font-size: 0.9rem;
+        }
+
+        .footer-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .footer-logo {
+            width: 48px;
+            height: 48px;
+            background: #2c3e50;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .footer-brand h3 {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .footer-brand span {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        footer.site-footer .footer-links a,
+        footer.site-footer .footer-links a:link,
+        footer.site-footer .footer-links a:visited {
+            color: #ffe8ef !important;
+            opacity: 1 !important;
+            font-weight: 900 !important;
+            text-decoration: none !important;
+        }
+
+        footer.site-footer .footer-links a:hover {
+            color: #f6b8c8 !important;
+            transform: translateX(5px);
+            text-shadow: 0 0 14px rgba(246, 184, 200, 0.55);
+        }
+
+                /* ================= DOKUMENTASI SECTION ================= */
+        .dokumentasi-section {
+            padding: 70px 7%;
+            background: linear-gradient(135deg, rgba(255, 250, 242, 0.96), rgba(245, 251, 239, 0.98));
+        }
+
+        .dokumentasi-section .section-heading {
+            text-align: center;
+            display: block;
+            margin-bottom: 40px;
+        }
+
+        .dokumentasi-section .section-kicker {
+            justify-content: center;
+        }
+
+        .dokumentasi-section h2 {
+            margin-top: 8px;
+            color: var(--matcha-900);
+        }
+
+        .dokumentasi-section .section-heading p {
+            max-width: 680px;
+            margin: 10px auto 0;
+        }
+
+        .dokumentasi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 28px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .dokumentasi-card {
+            background: rgba(255, 255, 255, 0.78);
+            border-radius: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.92);
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .dokumentasi-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 28px 70px rgba(47, 91, 67, 0.18);
+        }
+
+        .dokumentasi-avatar {
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .dokumentasi-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .dokumentasi-avatar .avatar-fallback {
+            display: none;
+            width: 100%;
+            height: 100%;
+            place-items: center;
+            background: linear-gradient(135deg, var(--matcha-300), var(--pink-200));
+            color: var(--matcha-900);
+            font-weight: 950;
+            font-size: 1.8rem;
+        }
+
+        /* Responsif */
+        @media (max-width: 720px) {
+            .dokumentasi-section {
+                padding: 56px 5%;
+            }
+            .dokumentasi-grid {
+                gap: 20px;
+            }
+        }
+
+        .back-to-top {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            background: rgba(255, 250, 242, 0.14);
+            color: white;
+            border: 1px solid rgba(255, 250, 242, 0.18);
+            font-size: 1.2rem;
+            font-weight: 900;
+        }
+
+        .back-to-top:hover {
+            background: var(--pink-400);
+            color: var(--matcha-900);
+        }
+
+        /* ================= LEAFLET CONTROL CUSTOM ================= */
+        .leaflet-control-zoom a {
+            color: var(--matcha-800) !important;
+            border-color: rgba(79, 111, 82, 0.12) !important;
+        }
+
+        .leaflet-tooltip {
+            background: rgba(47, 91, 67, 0.92);
+            border: 0;
+            color: white;
+            border-radius: 999px;
+            padding: 4px 9px;
+            font-weight: 800;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.14);
+        }
+
+        .leaflet-tooltip:before {
+            display: none;
+        }
+
+        /* ================= RESPONSIVE ================= */
+        @media (max-width: 1080px) {
+            .hero,
+            .map-shell,
+            .about-wrap,
+            .info-grid,
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .hero {
+                padding-top: 48px;
+            }
+
+            .panel {
+                order: 2;
+            }
+
+            .map-card {
+                order: 1;
+                min-height: 570px;
+            }
+
+            #map {
+                height: 570px !important;
+                min-height: 570px !important;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .navbar {
+                padding: 12px 5%;
+            }
+
+            .nav-links a:not(.nav-button) {
+                display: none;
+            }
+
+            .hero,
+            .section {
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+
+            .hero-card-top {
+                min-height: 210px;
+            }
+
+            .mini-stats,
+            .steps-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .section-heading {
+                display: block;
+            }
+
+            .map-floating-title {
+                position: static;
+                max-width: none;
+                border-radius: 0;
+                box-shadow: none;
+                border-left: 0;
+                border-right: 0;
+            }
+
+            .map-actions {
+                top: auto;
+                bottom: 18px;
+            }
+
+            .map-card {
+                min-height: 520px;
+            }
+
+            #map {
+                height: 520px !important;
+                min-height: 520px !important;
+            }
+        }
+
+        @media (max-width: 1080px) {
+            .developer-grid,
+            .footer-inner {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 720px) {
+            .developer-section,
+            .presentation-section {
+                padding: 56px 5% 58px;
+            }
+
+            .developer-grid,
+            .footer-inner {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-inner {
+                padding: 42px 5% 34px;
+                gap: 30px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                padding-left: 5%;
+                padding-right: 5%;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+    <!-- ================= NAVBAR ================= -->
+    <nav class="navbar">
+        <a class="brand" href="#home">
+            <img src="https://i0.wp.com/i.gojekapi.com/darkroom/gofood-indonesia/v2/images/uploads/0171036a-a170-41fc-8cfa-eb6525c3e2f1.jpg" alt="Logo Vanhollano GIS" style="height: 32px; width: auto; margin-right: 8px; vertical-align: middle;">
+            <span>Vanhollano GIS</span>
+        </a>
+        <div class="nav-links">
+            <a href="#home">Beranda</a>
+            <a href="#peta">Peta</a>
+            <a href="#statistik">Statistik</a>
+            <a href="#tentang">Tentang</a>
+            <a href="#peta" class="nav-button">Lihat Peta</a>
+        </div>
+    </nav>
+
+    <!-- ================= HERO ================= -->
+    <header class="hero" id="home">
+        <div>
+            <h1>Pemetaan Titik <span>Vanhollano</span> di Kota Pekanbaru</h1>
+            <p>
+                Website ini menampilkan persebaran titik Vanhollano di Pekanbaru dalam bentuk peta digital interaktif.
+                Pengguna dapat menyalakan layer wilayah, jalan, vegetasi, sungai, danau, lalu membuka detail titik
+                Vanhollano melalui popup yang rapi dan mudah dibaca.
+            </p>
+            <div class="hero-actions">
+                <a href="#peta" class="btn btn-primary" >Buka Peta</a>
+                <a href="#tentang" class="btn btn-secondary">Cara Membuat Web Map</a>
+            </div>
+        </div>
+
+        <div class="hero-card">
+            <div class="hero-card-top">
+                 <h2 style="border: #2f5b43; color: #202f12;"></h2>
+                <p></p>
+            </div>
+            <div class="mini-stats">
+                <div class="mini-stat">
+                    <strong id="statVanhollano">-</strong>
+                    <span>Titik Vanhollano</span>
+                </div>
+                <div class="mini-stat">
+                    <strong>6</strong>
+                    <span>Layer Peta</span>
+                </div>
+                <div class="mini-stat">
+                    <strong>PKU</strong>
+                    <span>Area Kajian</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAP SECTION ================= -->
+    <section class="section" id="peta">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">Peta Interaktif</span>
+                <h2>Peta Persebaran Vanhollano</h2>
+                <p> Klik titik Vanhollano pada peta
+                    untuk melihat nama tempat, alamat, kontak, dan gambar.
+                </p>
+            </div>
+        </div>
+
+        <div class="map-shell">
+            <aside class="panel">
+                <h3>Kontrol Layer</h3>
+                <p class="panel-note">
+                    Centang layer yang ingin ditampilkan. Semua layer berasal dari file export QGIS2Web.
+                </p>
+
+                <div class="layer-list">
+                    <label class="layer-item">
+                        <input type="checkbox" id="toggleKecamatan" checked>
+                        <span class="legend-dot" style="background:#9dbb7f"></span>
+                        <span class="label">Kecamatan Pekanbaru</span>
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="toggleJalan" checked>
+                        <span class="legend-dot" style="background:#fdf7f9"></span>
+                        <span class="label">Jalan Pekanbaru</span>
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="toggleHerba" checked>
+                        <span class="legend-dot" style="background:#74a663"></span>
+                        <span class="label">Herba / Vegetasi</span>
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="toggleSungai" checked>
+                        <span class="legend-dot" style="background:#74c9e8"></span>
+                        <span class="label">Sungai</span>
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="toggleDanau" checked>
+                        <span class="legend-dot" style="background:#bfe8f0"></span>
+                        <span class="label">Danau</span>
+                    </label>
+
+                    <label class="layer-item">
+                        <input type="checkbox" id="toggleVanhollano" checked>
+                        <span class="legend-dot" style="background:#f6b8c8"></span>
+                        <span class="label">Titik Vanhollano</span>
+                    </label>
+                </div>
+
+                <div class="panel-tip">
+                    <b>Tips:</b> Matikan layer yang tidak dibutuhkan agar titik Vanhollano terlihat lebih jelas. Gunakan tombol Fokus Titik untuk langsung memperbesar area lokasi Vanhollano.
+                </div>
+            </aside>
+
+            <div class="map-card">
+                <div class="map-floating-title">
+                    <strong>WebGIS Vanhollano Pekanbaru</strong>
+                </div>
+
+                <div class="map-actions">
+                    <button class="map-btn" id="btnResetMap">Reset Map</button>
+                    <button class="map-btn pink" id="btnFocusVanhollano">Fokus Titik</button>
+                </div>
+
+                <div id="map"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= STATISTICS SECTION ================= -->
+    <section class="section" id="statistik">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">Statistik Data</span>
+                <h2>Ringkasan Data WebGIS</h2>
+                <p>
+                    Statistik berikut membantu pembaca memahami isi peta secara cepat sebelum mengeksplorasi setiap layer.
+                </p>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">📍</div>
+                <strong id="statTitik">-</strong>
+                <span>Total Titik Vanhollano</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🗺️</div>
+                <strong id="statKecamatan">-</strong>
+                <span>Wilayah Kecamatan</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🧩</div>
+                <strong id="statLayer">6</strong>
+                <span>Layer Tematik</span>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🌐</div>
+                <strong>Web</strong>
+                <span>Output QGIS2Web</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= ABOUT / QGIS STEPS SECTION ================= -->
+    <section class="section" id="tentang">
+        <div class="section-heading">
+            <div>
+                <span class="section-kicker">Tentang WebGIS</span>
+                <h2>Cara dan Langkah Membuat Web Map di QGIS</h2>
+            </div>
+        </div>
+
+        <div class="about-wrap">
+            <div class="about-main">
+                <h3>Mengenal WebGIS Vanhollano</h3>
+                <p>
+                    WebGIS ini dibuat untuk menampilkan informasi lokasi Vanhollano secara visual dan interaktif. Data titik lokasi ditampilkan dalam bentuk marker, sedangkan layer pendukung seperti kecamatan, jalan, sungai, dan danau membantu pengguna membaca konteks wilayah Pekanbaru.
+                </p>
+                <p>
+                    Tampilan website dibuat dengan warna hijau matcha dan pink muda agar terlihat lembut, rapi, serta nyaman digunakan saat presentasi maupun eksplorasi data.
+                </p>
+                <p>
+                    <strong>Apa itu QGIS?</strong> QGIS (Quantum GIS) adalah perangkat lunak open source yang digunakan untuk membuat, mengedit, dan menganalisis data geospasial. Dalam pembuatan WebGIS ini, QGIS digunakan untuk mengolah layer peta (batas kecamatan, jalan, sungai, danau), mengatur simbol dan pop-up, serta mengekspor ke format web menggunakan plugin <strong>qgis2web</strong>.
+                </p>
+            </div>
+
+            <div class="steps-board">
+                <h3>Alur Pembuatan Web Map</h3>
+                <p class="board-note">Disusun sesuai langkah pada materi Canva/PPT: mulai dari membuka QGIS, memasukkan layer, mengatur popup, hingga export Web Map.</p>
+
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <div class="step-num">1</div>
+                        <div>
+                            <h4>Buka QGIS</h4>
+                            <p>Mulai project baru pada aplikasi QGIS sebagai ruang kerja pemetaan.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">2</div>
+                        <div>
+                            <h4>Masukkan Layer Kota Pekanbaru</h4>
+                            <p>Tambahkan layer batas wilayah sebagai dasar area pemetaan.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">3</div>
+                        <div>
+                            <h4>Tambahkan Layer Pendukung</h4>
+                            <p>Masukkan layer jalan, sungai, dan danau agar peta lebih lengkap.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">4</div>
+                        <div>
+                            <h4>Masukkan File CSV Titik Vanhollano</h4>
+                            <p>Gunakan CSV berisi koordinat lokasi Vanhollano yang sudah dikumpulkan.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">5</div>
+                        <div>
+                            <h4>Atur Tampilan Titik Lokasi</h4>
+                            <p>Sesuaikan warna, simbol, dan ukuran marker agar titik mudah terlihat.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">6</div>
+                        <div>
+                            <h4>Atur Popup Informasi Titik</h4>
+                            <p>Buka Properties → Display untuk menampilkan informasi dari data CSV.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">7</div>
+                        <div>
+                            <h4>Gunakan Plugin QGIS2Web</h4>
+                            <p>Install dan buka plugin qgis2web, lalu pilih Create Web Map.</p>
+                        </div>
+                    </div>
+                    <div class="step-card">
+                        <div class="step-num">8</div>
+                        <div>
+                            <h4>Export Web Map</h4>
+                            <p>Sesuaikan tampilan peta, lalu klik export untuk menghasilkan web map.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= TEAM DEVELOPER SECTION ================= -->
+    <section class="developer-section" id="tim">
+        <div class="section-heading">
+            <span class="section-kicker">Tim Pengembang</span>
+            <h2>Pengembang Vanhollano GIS</h2>
+            <p>
+                Berikut merupakan tim pengembang WebGIS Vanhollano Pekanbaru. 
+            </p>
+        </div>
+
+        <div class="developer-grid">
+            <div class="developer-card">
+                <div class="developer-avatar">
+                    <img src="images/habil.jpeg" alt="Foto Anggota 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                    <span class="avatar-fallback">A3</span>
+                </div>
+                <h3>M. Habil Alfathir Ghandur</h3>
+                <p>NIM. 2403113909</p>
+                <a href="#">UI/UX Designer</a>
+            </div>
+
+            <div class="developer-card">
+                <div class="developer-avatar">
+                    <img src="images/awa.jpeg" alt="Foto Anggota 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                    <span class="avatar-fallback">A2</span>
+                </div>
+                <h3>Nashwa Aulia</h3>
+                <p>NIM. 2403113591</p>
+                <a href="#">Main Web Developer</a>
+            </div>
+
+            <div class="developer-card">
+                <div class="developer-avatar">
+                    <img src="images/nizi.jpeg" alt="Foto Nizla Mya Alfaina" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                    <span class="avatar-fallback">NA</span>
+                </div>
+                <h3>Nizla Mya Alfaina</h3>
+                <p>NIM. 2403113642</p>
+                <a href="#">Map Developer</a>
+            </div>
+
+            <div class="developer-card">
+                <div class="developer-avatar">
+                    <img src="images/reva.jpeg" alt="Foto Anggota 4" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                    <span class="avatar-fallback">A4</span>
+                </div>
+                <h3>Reva Ratu Aulia</h3>
+                <p>NIM. 2403111256</p>
+                <a href="#">Data Analyst</a>
+            </div>
+        </div>
+    </section>
+
+
+     <!-- ================= TEAM DEVELOPER SECTION ================= -->
+    <section class="dokumentasi-section" id="dokum">
+        <div class="section-heading">
+            <span class="section-kicker">Dokumentasi Project</span>
+            <h2>Dokumentasi Pengerjaan Project Vanhollano GIS</h2>
+            <p>
+                Berikut merupakan dokumentasi pengerjaan WebGIS Vanhollano Pekanbaru. 
+            </p>
+        </div>
+
+        <div class="dokumentasi-grid">
+            <div class="dokumentasi-card">
+                <div class="dokumentasi-avatar">
+                    <img src="images/dokum1.jpeg" alt="Foto Anggota 3" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                    <span class="avatar-fallback">A3</span>
+                </div>
+            </div>
+
+            <div class="dokumentasi-card">
+                <div class="dokumentasi-avatar">
+                    <img src="images/dokum2.jpeg" alt="Foto Nizla Mya Alfaina" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                    <span class="avatar-fallback">NA</span>
+                </div>
+            </div>
+
+            <div class="dokumentasi-card">
+                <div class="dokumentasi-avatar">
+                    <img src="images/dokum3.jpeg" alt="Foto Anggota 2" onerror="this.style.display='none'; this.nextElementSibling.style.display='grid';">
+                    <span class="avatar-fallback">A2</span>
+                </div>
+            </div>
+
+            
+        </div>
+        </section>
+
+        <!-- ================= PRESENTASI SLIDE (PDF) ================= -->
+        <section class="presentation-section" id="presentasi">
+            <div class="section-heading">
+                <span class="section-kicker">Materi Presentasi</span>
+                <h2>Slide Presentasi Project</h2>
+            </div>
+
+            <div class="pdf-container">
+                <div class="pdf-viewer">
+                    <!-- Ganti src dengan URL file PDF Anda (bisa dari Google Drive, atau path lokal seperti "files/presentasi.pdf") -->
+                    <iframe src="images/ppt.pdf" width="100%" height="500" style="border: none; border-radius: 20px;">
+                        Browser Anda tidak mendukung iframe PDF. 
+                    </iframe>
+                </div>
+                <div class="pdf-actions">
+                    <a href="images/ppt.pdf" download class="btn btn-primary" style="background: linear-gradient(135deg, var(--matcha-800), var(--matcha-500));">
+                        <i class="fas fa-download"></i> Unduh PDF Presentasi
+                    </a>
+                </div>
+            </div>
+        </section>
+
+    <!-- ================= FOOTER BESAR ================= -->
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="footer-column">
+                <div class="footer-brand">
+                    <div class="footer-logo">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div>
+                        <h3>Vanhollano GIS</h3>
+                        <span>WEBGIS AKADEMIK</span>
+                    </div>
+                </div>
+                <p>
+                    Website peta interaktif untuk menampilkan persebaran titik Vanhollano di Kota Pekanbaru berbasis data spasial, QGIS, dan publikasi QGIS2Web.
+                </p>
+            </div>
+
+            <div class="footer-column">
+                <h4>NAVIGASI</h4>
+                <div class="footer-links">
+                    <a href="#home">Beranda</a>
+                    <a href="#peta">Peta Interaktif</a>
+                    <a href="#statistik">Statistik</a>
+                    <a href="#tentang">Tentang</a>
+                    <a href="#tim">Tim Pengembang</a>
+                    <a href="#presentasi">Slide Presentasi</a>
+                </div>
+            </div>
+
+            <div class="footer-column">
+                <h4>KETERANGAN PROJECT</h4>
+                <p>
+                    Dibuat untuk project WebGIS dengan fokus pada visualisasi lokasi Vanhollano, layer pendukung Kota Pekanbaru, dan tampilan website yang modern serta mudah digunakan.
+                </p>
+                <div class="footer-tags">
+                    <span class="footer-tag">QGIS</span>
+                    <span class="footer-tag">QGIS2Web</span>
+                    <span class="footer-tag">Leaflet</span>
+                    <span class="footer-tag">WebGIS</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>WebGIS Vanhollano Pekanbaru &copy; 2026 | Dibuat dengan QGIS2Web, Leaflet, dan penuh hati oleh kelompok 9.</span>
+            <a class="back-to-top" href="#home" aria-label="Kembali ke atas">↑</a>
+        </div>
+    </footer>
+
+<!-- ================= SCRIPT BAWAAN QGIS2WEB ================= -->
+    <script src="js/qgis2web_expressions.js"></script>
+    <script src="js/leaflet.js"></script>
+    <script src="js/leaflet.rotatedMarker.js"></script>
+    <script src="js/leaflet.pattern.js"></script>
+    <script src="js/leaflet-hash.js"></script>
+    <script src="js/Autolinker.min.js"></script>
+    <script src="js/rbush.min.js"></script>
+    <script src="js/labelgun.min.js"></script>
+    <script src="js/labels.js"></script>
+
+    <!-- ================= DATA LAYER DARI EXPORT QGIS2WEB KAMU ================= -->
+    <script src="data/kotapekanbarupekanbaru_1.js"></script>
+    <script src="data/layerjalanjalanpekanbaru_2.js"></script>
+    <script src="data/herba_3.js"></script>
+    <script src="data/sungaiSungaipekanbaru_4.js"></script>
+    <script src="data/danaupekanbarudanau_5.js"></script>
+
+    <script>
+        /* =======================================================
+           1. INISIALISASI PETA (sama seperti kode asli)
+        ======================================================= */
+        var map = L.map("map", {
+            zoomControl: false,
+            minZoom: 10,
+            maxZoom: 18,
+            scrollWheelZoom: false
+        }).fitBounds([[0.422942314000, 101.347914518413],
+            [0.620653474467, 101.590526325788]]);
+
+        new L.Hash(map);
+
+        L.control.zoom({
+            position: "bottomright"
+        }).addTo(map);
+
+        map.attributionControl.setPrefix(
+            '<a href="https://leafletjs.com" target="_blank">Leaflet</a> &middot; <a href="https://qgis.org" target="_blank">QGIS</a> &middot; qgis2web'
+        );
+
+        var autolinker = new Autolinker({
+            truncate: { length: 40, location: "smart" }
+        });
+
+        var pekanbaruBounds = [[0.422942314000, 101.347914518413],
+            [0.620653474467, 101.590526325788]];
+
+        /* =======================================================
+           2. BASEMAP
+        ======================================================= */
+        var baseOSM = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            opacity: 1,
+            minZoom: 10,
+            maxZoom: 18,
+            minNativeZoom: 0,
+            maxNativeZoom: 19,
+            attribution: "&copy; OpenStreetMap contributors"
+        }).addTo(map);
+
+        /* =======================================================
+           3. FUNGSI BANTUAN (sama)
+        ======================================================= */
+        function safeValue(value, fallback = "-") {
+            if (value === null || value === undefined || value === "" || value === "NULL") {
+                return fallback;
+            }
+            return String(value);
+        }
+
+        function linkedValue(value) {
+            var text = safeValue(value);
+            return autolinker.link(text.replace(/'/g, "&#39;"));
+        }
+
+        function createSimplePopup(title, description) {
+            return `
+                <div class="simple-popup">
+                    <h4>${safeValue(title, "Informasi Peta")}</h4>
+                    <p>${safeValue(description, "Data layer peta Pekanbaru.")}</p>
+                </div>
+            `;
+        }
+
+        function createVanhollanoPopup(feature) {
+            var p = feature.properties || {};
+            var nama = safeValue(p.NamaTempat, "Vanhollano Pekanbaru");
+            var alamat = linkedValue(p.Alamat);
+            var kontak = linkedValue(p.Kontak);
+            var gambar = safeValue(p.Image || p.Gambar, "");
+
+            var imageHtml = gambar !== ""
+                ? `<img class="popup-image" src="${gambar}" alt="${nama}" onerror="this.outerHTML='<div class=&quot;popup-empty-img&quot;>Gambar belum tersedia / path gambar belum sesuai</div>'">`
+                : `<div class="popup-empty-img">Gambar belum tersedia</div>`;
+
+            return `
+                <div class="popup-card">
+                    ${imageHtml}
+                    <div class="popup-body">
+                        <h3 class="popup-title">${nama}</h3>
+                        <div class="popup-info">
+                            <div class="popup-row">
+                                <span>📍</span>
+                                <div><b>Alamat</b>${alamat}</div>
+                            </div>
+                            <div class="popup-row">
+                                <span>☎️</span>
+                                <div><b>Kontak</b>${kontak}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addTooltip(layer, propertyName) {
+            layer.eachLayer(function(item) {
+                if (item.feature && item.feature.properties && item.feature.properties[propertyName]) {
+                    item.bindTooltip(String(item.feature.properties[propertyName]), {
+                        permanent: false,
+                        direction: "top",
+                        offset: [0, -8]
+                    });
+                }
+            });
+        }
+
+        function toggleLayer(checkboxId, layer) {
+            var checkbox = document.getElementById(checkboxId);
+            checkbox.addEventListener("change", function(e) {
+                if (e.target.checked) {
+                    map.addLayer(layer);
+                } else {
+                    map.removeLayer(layer);
+                }
+            });
+        }
+
+        /* =======================================================
+           4. STYLE LAYER (sama)
+        ======================================================= */
+        function styleKecamatan(feature) {
+            var nama = String(feature.properties.NAMOBJ || "");
+            var colors = {
+                "Binawidya": "#b8d59a",
+                "Bukit Raya": "#a9cc8e",
+                "Kulim": "#99c281",
+                "Lima Puluh": "#8fb878",
+                "Marpoyan Damai": "#cfe4b7",
+                "Payung Sekaki": "#dcebc9",
+                "Pekanbaru Kota": "#f7d3dd",
+                "Rumbai": "#f6b8c8",
+                "Rumbai Barat": "#f9c8d4",
+                "Rumbai Timur": "#fbe1e8",
+                "Sail": "#c7ddb0",
+                "Senapelan": "#b4d39b",
+                "Sukajadi": "#a6c98b",
+                "Tenayan Raya": "#94bd7d",
+                "Tuahmadani": "#82ae70"
+            };
+            return {
+                opacity: 1,
+                color: "#ffffff",
+                weight: 1,
+                fill: true,
+                fillOpacity: 0.76,
+                fillColor: colors[nama] || "#dcebc9",
+                interactive: true
+            };
+        }
+
+        function styleJalan(feature) {
+            var tipe = String(feature.properties.REMARK || "");
+            var warna = "#d889a3";
+            if (tipe === "Jalan Arteri") warna = "#c96586";
+            if (tipe === "Jalan Kolektor") warna = "#d889a3";
+            if (tipe === "Jalan Lokal") warna = "#eeb8c8";
+            if (tipe === "Jalan Lain") warna = "#f1f1f1";
+            return {
+                opacity: 0.92,
+                color: warna,
+                weight: 1.6,
+                fillOpacity: 0,
+                interactive: true
+            };
+        }
+
+        function styleHerba() {
+            return {
+                opacity: 1,
+                color: "#ffffff",
+                weight: 0.8,
+                fill: true,
+                fillOpacity: 0.58,
+                fillColor: "#74a663",
+                interactive: true
+            };
+        }
+
+        function styleSungai() {
+            return {
+                opacity: 1,
+                color: "#65bddb",
+                weight: 1,
+                fill: true,
+                fillOpacity: 0.52,
+                fillColor: "#74c9e8",
+                interactive: true
+            };
+        }
+
+        function styleDanau() {
+            return {
+                opacity: 1,
+                color: "#7fcbd7",
+                weight: 1,
+                fill: true,
+                fillOpacity: 0.68,
+                fillColor: "#bfe8f0",
+                interactive: true
+            };
+        }
+
+        function styleVanhollano() {
+            return {
+                radius: 7,
+                opacity: 1,
+                color: "#4f6f52",
+                weight: 2,
+                fill: true,
+                fillOpacity: 0.95,
+                fillColor: "#f6b8c8",
+                interactive: true
+            };
+        }
+
+        /* =======================================================
+           5. PEMBUATAN LAYER PETA (sama)
+        ======================================================= */
+        var layerKecamatan = L.geoJson(json_kotapekanbarupekanbaru_1, {
+            style: styleKecamatan,
+            onEachFeature: function(feature, layer) {
+                layer.bindPopup(createSimplePopup(
+                    feature.properties.NAMOBJ,
+                    "Kecamatan di wilayah Kota Pekanbaru."
+                ));
+            }
+        }).addTo(map);
+
+        var layerJalan = L.geoJson(json_layerjalanjalanpekanbaru_2, {
+            style: styleJalan,
+            onEachFeature: function(feature, layer) {
+                layer.bindPopup(createSimplePopup(
+                    feature.properties.NAMOBJ || feature.properties.REMARK,
+                    feature.properties.REMARK || "Data jaringan jalan Pekanbaru."
+                ));
+            }
+        }).addTo(map);
+
+        var layerHerba = L.geoJson(json_herba_3, {
+            style: styleHerba,
+            onEachFeature: function(feature, layer) {
+                layer.bindPopup(createSimplePopup(
+                    feature.properties.NAMOBJ || "Vegetasi / Herba",
+                    feature.properties.REMARK || "Area vegetasi pada peta Pekanbaru."
+                ));
+            }
+        }).addTo(map);
+
+        var layerSungai = L.geoJson(json_sungaiSungaipekanbaru_4, {
+            style: styleSungai,
+            onEachFeature: function(feature, layer) {
+                layer.bindPopup(createSimplePopup(
+                    feature.properties.NAMOBJ || "Sungai",
+                    feature.properties.REMARK || "Data sungai pada wilayah Pekanbaru."
+                ));
+            }
+        }).addTo(map);
+
+        var layerDanau = L.geoJson(json_danaupekanbarudanau_5, {
+            style: styleDanau,
+            onEachFeature: function(feature, layer) {
+                layer.bindPopup(createSimplePopup(
+                    feature.properties.NAMOBJ || "Danau",
+                    feature.properties.REMARK || "Data danau pada wilayah Pekanbaru."
+                ));
+            }
+        }).addTo(map);
+
+        /* =========== DATA TITIK VANHOLLANO (CSV) =========== */
+        var dataTitikVanhollanoCSV = {
+            "type": "FeatureCollection",
+            "name": "titik_vanhollano_csv",
+            "features": [
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Sudirman",
+                                                "X": "0.531028387",
+                                                "Y": "1.014.478.256",
+                                                "Alamat": "Jl. Jend. Sudirman No.151-155, Kota Tinggi, Kec. Pekanbaru Kota, Kota Pekanbaru, Riau 28826",
+                                                "Kontak": "8117686474",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGZmPN3SRyYpAmxWgUwq1-vKpLkUDWQjUyAi1ugvKiWXY4AMpqIY6eteM60O6p1NYMgP5iBnLiCuCugPaZeTl-g1XXwuZZkAKx4eMFF3ZFOa6B5g8U4zYkz7AO3qPvSN4mP8hQ=w408-h306-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGZmPN3SRyYpAmxWgUwq1-vKpLkUDWQjUyAi1ugvKiWXY4AMpqIY6eteM60O6p1NYMgP5iBnLiCuCugPaZeTl-g1XXwuZZkAKx4eMFF3ZFOa6B5g8U4zYkz7AO3qPvSN4mP8hQ=w408-h306-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4478256,
+                                                            0.531028387
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Bakery",
+                                                "X": "0.505171429",
+                                                "Y": "101.453.805",
+                                                "Alamat": "Jl. Jend. Sudirman No.405-409, Cinta Raja, Kec. Sail, Kota Pekanbaru, Riau 28126",
+                                                "Kontak": "8117686470",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFNhYaiRMFMwff1QtAKx2bXrIsdD02USrlMlIO9ZoMh0QYjZsU_nfLJfJHUfm5kHX57lPoUI5AfGAu-Rv2Qrd_bjQOBBszUHFXNUAOQYF_UgNukG8VeWCO7fj9LMM-vpztoaBgb7Q=w408-h306-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFNhYaiRMFMwff1QtAKx2bXrIsdD02USrlMlIO9ZoMh0QYjZsU_nfLJfJHUfm5kHX57lPoUI5AfGAu-Rv2Qrd_bjQOBBszUHFXNUAOQYF_UgNukG8VeWCO7fj9LMM-vpztoaBgb7Q=w408-h306-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.453805,
+                                                            0.505171429
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Durian",
+                                                "X": "0.518474655",
+                                                "Y": "1.014.292.574",
+                                                "Alamat": "Jl. Durian No.17A, Labuh Baru Tim., Kec. Payung Sekaki, Kota Pekanbaru, Riau 28156",
+                                                "Kontak": "8117686478",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEsOkU2Si-Dsv30wTBjAK22nUgv7x1UycWopgDmizH_kG3GCdpUG6UqS4kncfYdu9o5v4JDqt-oKHt2GabNNfI5JuvGHXX0Ph6cnP-xXIF2E53IUslPp8RfViZmIc2CWHXksEfc=w493-h240-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEsOkU2Si-Dsv30wTBjAK22nUgv7x1UycWopgDmizH_kG3GCdpUG6UqS4kncfYdu9o5v4JDqt-oKHt2GabNNfI5JuvGHXX0Ph6cnP-xXIF2E53IUslPp8RfViZmIc2CWHXksEfc=w493-h240-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4292574,
+                                                            0.518474655
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Tambusai",
+                                                "X": "0.510921859",
+                                                "Y": "1.014.471.102",
+                                                "Alamat": "Jl. Tuanku Tambusai No.15-16, Wonorejo, Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28121",
+                                                "Kontak": "8117686475",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGmn8HyinJCbKaz62SeB12YuscfhI7-o8GedvSUzBMb2dcApygVguPVGyzOqMywpkLworjkQ06WX_JPW9K7IHD_cO-k3CuFx_RdGBI9x9oVYH6cBIbTCOhmspIl0nm1z9XoE2WwsA=w408-h544-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGmn8HyinJCbKaz62SeB12YuscfhI7-o8GedvSUzBMb2dcApygVguPVGyzOqMywpkLworjkQ06WX_JPW9K7IHD_cO-k3CuFx_RdGBI9x9oVYH6cBIbTCOhmspIl0nm1z9XoE2WwsA=w408-h544-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4471102,
+                                                            0.510921859
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Paus",
+                                                "X": "0.506802149",
+                                                "Y": "1.014.378.405",
+                                                "Alamat": "GC4Q+G6C, Wonorejo, Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28122",
+                                                "Kontak": "8117686480",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHeQDwXz0atlp-Te6Ox_5aChWTJJXHCj7zhBY61U1H6CKwLVpKNxflRASQ9A0F0o6uPcd2BXjjCe3gXsKMwXcJos0TStrBGQLdRuksUDQTzo6Zk17ttxIRIecdalnD4GxPuLlus=w408-h328-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHeQDwXz0atlp-Te6Ox_5aChWTJJXHCj7zhBY61U1H6CKwLVpKNxflRASQ9A0F0o6uPcd2BXjjCe3gXsKMwXcJos0TStrBGQLdRuksUDQTzo6Zk17ttxIRIecdalnD4GxPuLlus=w408-h328-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4378405,
+                                                            0.506802149
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Panam",
+                                                "X": "0.465564643",
+                                                "Y": "1.013.992.736",
+                                                "Alamat": "Jl. HR. Soebrantas No.195, Sidomulyo Bar., Kec. Tampan, Kota Pekanbaru, Riau 28294",
+                                                "Kontak": "8117686925",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEjrgroANHy6n0OdJ6t9wJIBdLw3tIuwNcYwizJt1BuWqYR3cZNuCMFKAjzf69QX5n5geVxnS9m_fBZcCi24Krd7F4TOf7ouYNkDUJNzvlsRk0fBtiw4f_GHS5dL6lLxMtuvN_iWA=w408-h725-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEjrgroANHy6n0OdJ6t9wJIBdLw3tIuwNcYwizJt1BuWqYR3cZNuCMFKAjzf69QX5n5geVxnS9m_fBZcCi24Krd7F4TOf7ouYNkDUJNzvlsRk0fBtiw4f_GHS5dL6lLxMtuvN_iWA=w408-h725-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.3992736,
+                                                            0.465564643
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Living World",
+                                                "X": "0.500498551",
+                                                "Y": "1.014.205.502",
+                                                "Alamat": "Jl. Soekarno-Hatta No.12, Tengkerang Bar., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28292",
+                                                "Kontak": "",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFahwap7M0zCWgy98xTQQxqGBeS12lvDX67S-xZ02mP5thjYiQkltTIMvoQSgX0pSQSzYu_yGWNUkeyEH9TtsCtLMIbmi6uCzi-z4EJoGUzKrX7VA-hhoRVtTwunpkVn-2pbWGX=w408-h306-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFahwap7M0zCWgy98xTQQxqGBeS12lvDX67S-xZ02mP5thjYiQkltTIMvoQSgX0pSQSzYu_yGWNUkeyEH9TtsCtLMIbmi6uCzi-z4EJoGUzKrX7VA-hhoRVtTwunpkVn-2pbWGX=w408-h306-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4205502,
+                                                            0.500498551
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Harapan Raya",
+                                                "X": "0.500905425",
+                                                "Y": "1.014.638.144",
+                                                "Alamat": "Jl. Harapan Raya No.200 B, Tengkerang Sel., Kec. Bukit Raya, Kota Pekanbaru, Riau 28126",
+                                                "Kontak": "8117686473",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFuMAQJ7DpziZ5FNjuyI5wYbNqhNY9EC3MsZWldSDSme12GciU3B2M-sWOj6veqwisbiHtqcXx_DwXez4gFfbqNgl4Z4jYL1E3W5aCI0Jk7NAqh3FFlfnejC0a_cmw1uBhyhF3i0w=w408-h321-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFuMAQJ7DpziZ5FNjuyI5wYbNqhNY9EC3MsZWldSDSme12GciU3B2M-sWOj6veqwisbiHtqcXx_DwXez4gFfbqNgl4Z4jYL1E3W5aCI0Jk7NAqh3FFlfnejC0a_cmw1uBhyhF3i0w=w408-h321-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4638144,
+                                                            0.500905425
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Rumbai",
+                                                "X": "0.558643913",
+                                                "Y": "1.014.329.324",
+                                                "Alamat": "HC4M+W8C, Sri Meranti, Kec. Rumbai, Kota Pekanbaru, Riau 28154",
+                                                "Kontak": "8117529933",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEjvFJvP8zdCA3mYE8JqHuDxr5LetRKkXcDu4oEJfddbc1Gw5xtBYBru5MwBUoG8ALUcLJNmcbIY2FNOy-VTDYRCRPc1O0h2Mr7yiBbRVp5WKIMxvmGJR3AQsemnV73cN53Nx9xptmGs0M=w408-h544-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEjvFJvP8zdCA3mYE8JqHuDxr5LetRKkXcDu4oEJfddbc1Gw5xtBYBru5MwBUoG8ALUcLJNmcbIY2FNOy-VTDYRCRPc1O0h2Mr7yiBbRVp5WKIMxvmGJR3AQsemnV73cN53Nx9xptmGs0M=w408-h544-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4329324,
+                                                            0.558643913
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Marpoyan",
+                                                "X": "0.450956338",
+                                                "Y": "1.014.524.149",
+                                                "Alamat": "Jl. Kaharuddin Nst No.14, Perhentian Marpoyan, Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28284",
+                                                "Kontak": "8117686471",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGMFjM4JPHSU4OiifS1yWG_BQ989C4jn3WFIGCqgT_vefaoZUkM9tqfRwlLea23QT3e8iBwqOcmM3yi78mT0Va2WIy0amoDKoqo0tcvx5u2R6BkXEYhKiLLmsjddqU9oFThCkjQ9w=w408-h545-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGMFjM4JPHSU4OiifS1yWG_BQ989C4jn3WFIGCqgT_vefaoZUkM9tqfRwlLea23QT3e8iBwqOcmM3yi78mT0Va2WIy0amoDKoqo0tcvx5u2R6BkXEYhKiLLmsjddqU9oFThCkjQ9w=w408-h545-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4524149,
+                                                            0.450956338
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Kulim",
+                                                "X": "0.514484713",
+                                                "Y": "1.014.894.881",
+                                                "Alamat": "Jl. Hangtuah No.14, Rejosari, Kec. Tenayan Raya, Kota Pekanbaru, Riau 28131",
+                                                "Kontak": "8117686482",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAG0UxfQn_2KXWoyZgEmE06m38kQ1bG1qq7p8r3JMTpFfWLWgmrRbA-9cgvKx3nbSVw5zU9r9LG2e6cwanaVucywo0YLqnD9fLufKmyxSqJ1LKq8TE2DpbITM9xRjiq0piQ3n0Y=w426-h240-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAG0UxfQn_2KXWoyZgEmE06m38kQ1bG1qq7p8r3JMTpFfWLWgmrRbA-9cgvKx3nbSVw5zU9r9LG2e6cwanaVucywo0YLqnD9fLufKmyxSqJ1LKq8TE2DpbITM9xRjiq0piQ3n0Y=w426-h240-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4894881,
+                                                            0.514484713
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Arifin Ahmad",
+                                                "X": "0.47858568",
+                                                "Y": "1.014.303.778",
+                                                "Alamat": "FCHJ+667, Sidomulyo Tim., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28289",
+                                                "Kontak": "",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGoxR-1LVi96czoDhfeQWuFN-LBrO-lOPtsmDxhJwEbzCwbG7gnRzNE7Yr42yonJ7mHWUzJ_RM7_EpmJj7GJnYaDqM6-JXYraoljlrCWXKmrIce_t_PS4lfPjFovtYIzc00RzBl=w408-h408-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGoxR-1LVi96czoDhfeQWuFN-LBrO-lOPtsmDxhJwEbzCwbG7gnRzNE7Yr42yonJ7mHWUzJ_RM7_EpmJj7GJnYaDqM6-JXYraoljlrCWXKmrIce_t_PS4lfPjFovtYIzc00RzBl=w408-h408-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4303778,
+                                                            0.47858568
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano SPBU krikandi",
+                                                "X": "0.482740729",
+                                                "Y": "1.014.067.896",
+                                                "Alamat": "Jl. Srikandi No.8b, Delima, Kec. Tampan, Kota Pekanbaru, Riau 28292",
+                                                "Kontak": "8117686483",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFmhVVs0BNTknupMMcSaSxxKS3fChcSqgQ2ZMk8lFMq2zffPEGhp9A8cqxA1hCnQGJ4XAAYdE7Fk-J1I0AeQhzlpecFWrW3orEiAHqrH2-IbfSX69KRLe5X1GGWN12A46KFm27W=w408-h544-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFmhVVs0BNTknupMMcSaSxxKS3fChcSqgQ2ZMk8lFMq2zffPEGhp9A8cqxA1hCnQGJ4XAAYdE7Fk-J1I0AeQhzlpecFWrW3orEiAHqrH2-IbfSX69KRLe5X1GGWN12A46KFm27W=w408-h544-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4067896,
+                                                            0.482740729
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Hangtuah",
+                                                "X": "0.524771303",
+                                                "Y": "1.014.754.731",
+                                                "Alamat": "Jl. Hangtuah No.158, Rejosari, Kec. Tenayan Raya, Kota Pekanbaru, Riau 28112",
+                                                "Kontak": "8117686485",
+                                                "Image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=Bntre4__rV8owcwVVDjcaQ&cb_client=search.gws-prod.gps&w=408&h=240&yaw=192.39418&pitch=0&thumbfov=100",
+                                                "Gambar": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=Bntre4__rV8owcwVVDjcaQ&cb_client=search.gws-prod.gps&w=408&h=240&yaw=192.39418&pitch=0&thumbfov=100"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4754731,
+                                                            0.524771303
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Bandara SSKII",
+                                                "X": "0.464559853",
+                                                "Y": "1.014.480.878",
+                                                "Alamat": "FC7X+J6J, Jl. Bandara SSK II, Perhentian Marpoyan, Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28288",
+                                                "Kontak": "8117686490",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFUCTdSQmW4X1Y11k4shYdQlXwU-A9x4fwKC6UP_zL6X2Xtby9-FqzuWoiW5EC6NfO1CD4B_TFbgSsA6CNXHcitH4RUxqF3rtKTMgPJjUX9MGW3-gWYjiVZ_nBzcjOSOAl-g9Q=w426-h240-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAFUCTdSQmW4X1Y11k4shYdQlXwU-A9x4fwKC6UP_zL6X2Xtby9-FqzuWoiW5EC6NfO1CD4B_TFbgSsA6CNXHcitH4RUxqF3rtKTMgPJjUX9MGW3-gWYjiVZ_nBzcjOSOAl-g9Q=w426-h240-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4480878,
+                                                            0.464559853
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Soetta",
+                                                "X": "0.454489565",
+                                                "Y": "1.014.198.412",
+                                                "Alamat": "FC39+FMM, Jl. Soekarno - Hatta, RT.004/RW.006, Sidomulyo Tim., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28125",
+                                                "Kontak": "",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGdsp_3rnkEHB6OMliXT5ak36pfHaHgwVU5t-5In798poBsXbiFNKmMVpOh5cEbTSgICvtciHICVE__Sg01qmj0ng15-RRgft3W6oX-NOFB2lCVEphFJl1q49gSwzHLU_yDjoVFSwEGiCgj=w408-h723-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAGdsp_3rnkEHB6OMliXT5ak36pfHaHgwVU5t-5In798poBsXbiFNKmMVpOh5cEbTSgICvtciHICVE__Sg01qmj0ng15-RRgft3W6oX-NOFB2lCVEphFJl1q49gSwzHLU_yDjoVFSwEGiCgj=w408-h723-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4198412,
+                                                            0.454489565
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Pandau",
+                                                "X": "0.432942314",
+                                                "Y": "1.014.626.862",
+                                                "Alamat": "FFJ9+V7V, Jl, Tengkerang Labuai, Bukit Raya, Pekanbaru City, Riau 28125",
+                                                "Kontak": "8117686472",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEsdGWMpHAW_vFPWodQ_JBbkIneTp68jU3pjyD-uYkxXMgL9VAcIzAlYAnzBdBSFpw7YVcP3RZDz6LYWGdMNfs_n3ffz9M4AqNoyXqoODl1jQalCgUP7hCBk5FyHRIKB8Di7gyaIw=w408-h306-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAEsdGWMpHAW_vFPWodQ_JBbkIneTp68jU3pjyD-uYkxXMgL9VAcIzAlYAnzBdBSFpw7YVcP3RZDz6LYWGdMNfs_n3ffz9M4AqNoyXqoODl1jQalCgUP7hCBk5FyHRIKB8Di7gyaIw=w408-h306-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4626862,
+                                                            0.432942314
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano CAcoklat",
+                                                "X": "0.535538406",
+                                                "Y": "101.437.916",
+                                                "Alamat": "Jl. Riau No.49, Kp. Bandar, Kec. Senapelan, Kota Pekanbaru, Riau 28155",
+                                                "Kontak": "8117686495",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAG5DNIDM5GPWqhkyA-9kApYGaR1BUjd5kxQlGe-zBn3dxpO4sgYsJP046nXMUWuB11FKTEdlizfbBnHE99tx1_HFvStKsJAZNpqcfrK3WoRgOl4RdTdBPvyL2gjiGsGCDyr7MsivA=w408-h544-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAG5DNIDM5GPWqhkyA-9kApYGaR1BUjd5kxQlGe-zBn3dxpO4sgYsJP046nXMUWuB11FKTEdlizfbBnHE99tx1_HFvStKsJAZNpqcfrK3WoRgOl4RdTdBPvyL2gjiGsGCDyr7MsivA=w408-h544-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.437916,
+                                                            0.535538406
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Riau",
+                                                "X": "0.536150099",
+                                                "Y": "1.014.314.664",
+                                                "Alamat": "Jl. Riau No.128, Kp. Baru, Kec. Senapelan, Kota Pekanbaru, Riau 28155",
+                                                "Kontak": "761839725",
+                                                "Image": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHEAI4MkBAH_LC3k_vfNTfy04jXzBZuDEgBrtlgC1_Trs5tK4XwyDQ402dF_aCfVjPM9iURCCT-RgtrSZTCy7aUZTA9SzHQb73Xnt0XX-hVzX3RNUSv2Axoafv0IKHggItOc_1k=w408-h730-k-no",
+                                                "Gambar": "https://lh3.googleusercontent.com/gps-cs-s/APNQkAHEAI4MkBAH_LC3k_vfNTfy04jXzBZuDEgBrtlgC1_Trs5tK4XwyDQ402dF_aCfVjPM9iURCCT-RgtrSZTCy7aUZTA9SzHQb73Xnt0XX-hVzX3RNUSv2Axoafv0IKHggItOc_1k=w408-h730-k-no"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4314664,
+                                                            0.536150099
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano CentralKitchen",
+                                                "X": "0.471762426",
+                                                "Y": "1.014.197.124",
+                                                "Alamat": "FCC9+JV7, Sidomulyo Tim., Kec. Marpoyan Damai, Kota Pekanbaru, Riau 28289",
+                                                "Kontak": "",
+                                                "Image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=XtEVGF0qmV-WbPyH817KpA&cb_client=search.gws-prod.gps&w=408&h=240&yaw=311.24292&pitch=0&thumbfov=100",
+                                                "Gambar": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=XtEVGF0qmV-WbPyH817KpA&cb_client=search.gws-prod.gps&w=408&h=240&yaw=311.24292&pitch=0&thumbfov=100"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4197124,
+                                                            0.471762426
+                                                ]
+                                    }
+                        },
+                        {
+                                    "type": "Feature",
+                                    "properties": {
+                                                "NamaTempat": "Vanhollano Rawamangun",
+                                                "X": "0.482769923",
+                                                "Y": "1.014.682.626",
+                                                "Alamat": "FFJ9+V7V, Jl, Tengkerang Labuai, Bukit Raya, Pekanbaru City, Riau 28125",
+                                                "Kontak": "8117686484",
+                                                "Image": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=bhzcH5tUKgB08CPAnFPb9A&cb_client=search.gws-prod.gps&w=408&h=240&yaw=150.24301&pitch=0&thumbfov=100",
+                                                "Gambar": "https://streetviewpixels-pa.googleapis.com/v1/thumbnail?panoid=bhzcH5tUKgB08CPAnFPb9A&cb_client=search.gws-prod.gps&w=408&h=240&yaw=150.24301&pitch=0&thumbfov=100"
+                                    },
+                                    "geometry": {
+                                                "type": "Point",
+                                                "coordinates": [
+                                                            101.4682626,
+                                                            0.482769923
+                                                ]
+                                    }
+                        }
+            ]
+};
+
+        var layerVanhollano = L.geoJson(dataTitikVanhollanoCSV, {
+            pointToLayer: function(feature, latlng) {
+                return L.circleMarker(latlng, styleVanhollano());
+            },
+            onEachFeature: function(feature, layer) {
+                layer.bindPopup(createVanhollanoPopup(feature), {
+                    maxWidth: 320,
+                    minWidth: 290
+                });
+            }
+        }).addTo(map);
+
+        addTooltip(layerKecamatan, "NAMOBJ");
+        addTooltip(layerDanau, "NAMOBJ");
+        addTooltip(layerVanhollano, "NamaTempat");
+
+        var jumlahTitik = 0;
+        layerVanhollano.eachLayer(function() {
+            jumlahTitik += 1;
+        });
+        
+        document.getElementById("statVanhollano").textContent = jumlahTitik;
+        if (document.getElementById("statTitik")) document.getElementById("statTitik").textContent = jumlahTitik;
+        var jumlahKecamatan = 0;
+        layerKecamatan.eachLayer(function() { jumlahKecamatan += 1; });
+        if (document.getElementById("statKecamatan")) document.getElementById("statKecamatan").textContent = jumlahKecamatan;
+        if (document.getElementById("statLayer")) document.getElementById("statLayer").textContent = "6";
+
+        /* =======================================================
+           7. KONTROL LAYER
+        ======================================================= */
+        toggleLayer("toggleKecamatan", layerKecamatan);
+        toggleLayer("toggleJalan", layerJalan);
+        toggleLayer("toggleHerba", layerHerba);
+        toggleLayer("toggleSungai", layerSungai);
+        toggleLayer("toggleDanau", layerDanau);
+        toggleLayer("toggleVanhollano", layerVanhollano);
+
+        document.getElementById("btnResetMap").addEventListener("click", function() {
+            map.fitBounds(pekanbaruBounds);
+        });
+
+        document.getElementById("btnFocusVanhollano").addEventListener("click", function() {
+            if (layerVanhollano.getBounds && layerVanhollano.getBounds().isValid()) {
+                map.fitBounds(layerVanhollano.getBounds(), {
+                    padding: [40, 40]
+                });
+            }
+        });
+
+        /* =======================================================
+           8. LAYER CONTROL BAWAAN LEAFLET
+        ======================================================= */
+        var baseMaps = {
+            "OpenStreetMap": baseOSM
+        };
+
+        var overlayMaps = {
+            "Kecamatan Pekanbaru": layerKecamatan,
+            "Jalan": layerJalan,
+            "Herba / Vegetasi": layerHerba,
+            "Sungai": layerSungai,
+            "Danau": layerDanau,
+            "Titik Vanhollano": layerVanhollano
+        };
+
+        L.control.layers(baseMaps, overlayMaps, {
+            collapsed: true,
+            position: "topright"
+        }).addTo(map);
+
+        map.scrollWheelZoom.disable();
+
+        var mapContainer = map.getContainer();
+        mapContainer.addEventListener('wheel', function(e) {
+            e.preventDefault();
+            window.scrollBy({
+                top: e.deltaY,
+                left: 0,
+                behavior: 'auto'
+            });
+        }, { passive: false });
+
+        setTimeout(function() {
+            map.invalidateSize();
+        }, 300);
+
+        window.addEventListener('load', function() {
+            map.invalidateSize();
+        });
+
+        window.addEventListener('resize', function() {
+            map.invalidateSize();
+        });
+
+    </script>
+</body>
+</html>
